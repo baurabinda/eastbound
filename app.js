@@ -62,6 +62,44 @@ function symbol(kind){
  const [title,path]=symbols[kind];
  return '<svg class="kind" viewBox="0 0 24 24" role="img" aria-label="'+title+'"><title>'+title+'</title><path d="'+path+'"/></svg>'
 }
+// Shared by the meal popover and the offline Essentials section.
+const cambodiaDining=[
+ 'At a street stall or casual café, pay the stated price. At a sit-down restaurant, check for “service charge” or “SC.” If it’s included, there’s no need to add more.',
+ 'Without a service charge, a little cash is welcome for good service. For example, you could leave 4,000 riel (about US$1) on a US$20 lunch. There’s no fixed percentage.'
+];
+const tipping=[
+ {dining:['At a hawker centre, pay the posted price. At a restaurant, pay the bill as presented. Tipping is uncommon even if there’s no service charge.',
+ 'Many restaurants add 10% for service. GST is a separate tax. If the bill includes both, you’re all set.'],
+ ride:'No tip is expected in a taxi or Grab. You can thank a driver who helps with the walker or luggage with a small extra amount if you wish.',
+ link:'https://zig.live/to-tip-or-not-to-tip/'},
+ {dining:cambodiaDining,
+ ride:'The agreed tuk-tuk fare is enough for a short ride. Keep small riel notes handy if you’d like to round up for help with bags or an extra wait.',
+ heading:'Angkor · Jan 21–22',special:'For a good two-day tour, one local operator’s guideline works out to US$20 for the guide and US$10 for the driver in total for the two of you. Give each person their share at the end if you wish. These optional tips are separate from the US$195 tour fee.',
+ link:'https://www.visitkohrong.com/tipping-in-cambodia/',guide:'https://www.happyangkortours.com/about-cambodia.aspx?=about-cambodia'},
+ {dining:cambodiaDining,
+ ride:'Pay the fare shown in the app or agreed with the tuk-tuk driver. Rounding up is optional if the driver has waited or helped with bags.',
+ heading:'Architecture tour · if confirmed',special:'The US$75 quote for two already includes the architect and tuk-tuk. Pay the guide after the tour. If either person went out of their way for you, you can thank them separately in cash.',
+ link:'https://www.visitkohrong.com/tipping-in-cambodia/'},
+ {dining:['At Mora and Man Wah, check the bill for the usual 10% service charge. If it’s there, you can pay the total as printed. Anything extra for exceptional service is up to you.',
+ 'No tip is expected at a cha chaan teng. Tea, snacks or condiments may appear as separate charges. Those are food and drink charges, separate from service.'],
+ ride:'You can round a cash taxi fare up to the next Hong Kong dollar. For HK$83.50, HK$84 is fine.',
+ link:'https://www.cathaypacific.com/cx/en_IE/inspiration/travel/guide-tipping-hong-kong.html'}
+];
+function tipPrompt(a){
+ if(kinds[a.id]!=='meal')return '';
+ const i=days[a.day].c;
+ return ' <button type="button" class="term" data-tip="'+i+'" aria-haspopup="dialog" aria-label="Tipping in '+cities[i][0]+'">Tipping</button>';
+}
+function tippingPage(){
+ return '<section id="tipping"><h2>Tipping</h2><p class="small">Check the bill for a service charge first. There’s no need to add a US-style tip automatically.</p>'+tipping.map((t,i)=>
+ '<details class="note"><summary>'+cities[i][0]+'</summary><p>'+t.dining.join('</p><p>')+'</p><strong>Getting around</strong><p>'+t.ride+'</p>'+(t.special?'<strong>'+t.heading+'</strong><p>'+t.special+'</p>':'')+'<div class="actions">'+external(t.link,'Local guidance')+(t.guide?external(t.guide,'Guide & driver example'):'')+'</div></details>').join('')+'</section>'
+}
+function showDiningTip(i){
+ const t=tipping[i];
+ card.innerHTML='<div class="inside"><div class="flex"><span class="k">'+cities[i][0]+' · Dining</span><button class="dismiss" aria-label="Close tipping advice" autofocus>×</button></div><h2 id="termTitle">Tipping</h2><p>'+t.dining[0]+'</p><p class="look">'+t.dining[1]+'</p></div>';
+ card.showModal()
+}
+
 function extra(a){
  const quick=actionLinks[a.id]||'', more=a.links.split(' ').filter(k=>!quick.split(' ').includes(k)).join(' ');
  let html='';
@@ -73,7 +111,7 @@ function extra(a){
 
 function dayPage(){
  let d=selected,x=days[d],c=x.c,place=({20:'Singapore → Siem Reap',23:'Siem Reap → Phnom Penh',26:'Phnom Penh → Hong Kong'})[d]||cities[c][0];
- app.innerHTML='<div class="rail" aria-label="January dates">'+Object.keys(days).map(n=>btn("go('day',"+n+")",'<b>'+date(n).toUpperCase()+'</b>'+n,+n===d?'active':'')).join('')+'</div>'+pic(c)+'<div class="pad"><div class="k">'+place+'</div><small>'+date(d,true)+', January '+d+' · Local time</small><h1>'+x.title+'</h1><p>'+x.intro+'</p><details class="note"><summary>'+([18,19,24,25].includes(d)?'With a walker · day options':[20,26].includes(d)?'Airport assistance':'Practical notes')+'</summary><p>'+x.note+'</p>'+(d===19?links('access'):'')+'</details><div class="flex band"><small id="next"></small>'+btn('jump()','Next stop ↓')+'</div></div>'+x.items.map(a=>'<article class="stop" id="s-'+a.id+'"><button class="check" onclick="mark(\''+a.id+'\',1)"><span></span></button><div class="meta"><span class="when">'+symbol(kinds[a.id]||"visit")+'<time>'+a.t+'</time></span>'+tag(a.s)+'</div><h2>'+a.n+'</h2><div class="body"><p>'+a.p+'</p>'+extra(a)+(!['B','W','U'].includes(a.s)?btn("mark('"+a.id+"',2)",'Skip'):'')+'</div></div></article>').join('')+'<div class="pad flex">'+(d>17?btn("go('day',"+(d-1)+")",'← Jan '+(d-1)):'')+btn("go('journey')",'All cities')+(d<30?btn("go('day',"+(d+1)+")",'Jan '+(d+1)+' →'):'')+'</div><div class="pad small">Tap dotted words for local tips. Only confirmed times are fixed. Other times include estimates. Optional stops never hold up your day. Tap a filled circle to undo.</div>';refresh()
+ app.innerHTML='<div class="rail" aria-label="January dates">'+Object.keys(days).map(n=>btn("go('day',"+n+")",'<b>'+date(n).toUpperCase()+'</b>'+n,+n===d?'active':'')).join('')+'</div>'+pic(c)+'<div class="pad"><div class="k">'+place+'</div><small>'+date(d,true)+', January '+d+' · Local time</small><h1>'+x.title+'</h1><p>'+x.intro+'</p><details class="note"><summary>'+([18,19,24,25].includes(d)?'With a walker · day options':[20,26].includes(d)?'Airport assistance':'Practical notes')+'</summary><p>'+x.note+'</p>'+(d===19?links('access'):'')+'</details><div class="flex band"><small id="next"></small>'+btn('jump()','Next stop ↓')+'</div></div>'+x.items.map(a=>'<article class="stop" id="s-'+a.id+'"><button class="check" onclick="mark(\''+a.id+'\',1)"><span></span></button><div class="meta"><span class="when">'+symbol(kinds[a.id]||"visit")+'<time>'+a.t+'</time></span>'+tag(a.s)+'</div><h2>'+a.n+'</h2><div class="body"><p>'+a.p+tipPrompt(a)+'</p>'+extra(a)+(!['B','W','U'].includes(a.s)?btn("mark('"+a.id+"',2)",'Skip'):'')+'</div></div></article>').join('')+'<div class="pad flex">'+(d>17?btn("go('day',"+(d-1)+")",'← Jan '+(d-1)):'')+btn("go('journey')",'All cities')+(d<30?btn("go('day',"+(d+1)+")",'Jan '+(d+1)+' →'):'')+'</div><div class="pad small">Tap dotted words for local tips. Only confirmed times are fixed. Other times include estimates. Optional stops never hold up your day. Tap a filled circle to undo.</div>';refresh()
 }
 function nextStop(){return days[selected].items.find(a=>a.s!=='O'&&!progress[a.id])}
 function reveal(id){let e=$('#s-'+id);if(e){e.scrollIntoView();e.classList.remove('jump');void e.offsetHeight;e.classList.add('jump')}}
@@ -201,6 +239,7 @@ card.addEventListener('click',e=>{if(e.target===card||e.target.closest('.dismiss
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-region]');
  if(r){all('[data-region]').forEach(b=>b.setAttribute('aria-pressed',b===r));all('.local').forEach((p,i)=>p.hidden=i!==+r.dataset.region);return}
+ const tip=e.target.closest('[data-tip]');if(tip){showDiningTip(+tip.dataset.tip);return}
  const b=e.target.closest('[data-term]');if(!b)return;
  const [area,name,type,desc,note,url]=pocket[b.dataset.term];
  card.innerHTML='<div class="inside"><div class="flex"><span class="k">'+regions[area]+' · '+type+'</span><button class="dismiss" aria-label="Close definition" autofocus>×</button></div><h2 id="termTitle">'+name+'</h2><p>'+desc+'</p><p class="look">'+note+'</p>'+(url?external(url,'Explore further'):'')+'</div>';
@@ -209,13 +248,13 @@ document.addEventListener('click',e=>{
 
 function calc(){let x=Number($('#money').value),u=$('#unit').value;$('#usd').textContent=x>=0?'≈ US$'+(x/{SGD:1.3,KHR:4080,HKD:7.84}[u]).toFixed(2):'Enter a positive amount'}
 function toolsPage(){app.innerHTML=`<div class="pad"><div class="k">Pocket reference</div><h1>Essentials</h1><h2>Quick conversion</h2><div class="tools"><input id="money" aria-label="Amount" inputmode="decimal" type="number" min="0" value="100" oninput="calc()"><select id="unit" aria-label="Currency" onchange="calc()"><option>SGD</option><option>KHR</option><option>HKD</option></select></div><output id="usd"></output><small>Approximate late-Dec 2026 planning rates, per US$1. S$1.30 · 4,080 riel · HK$7.84. Offline estimates, excluding fees.</small>
-<hr>${pocketPage()}<hr><h2>At the table</h2><p>“I eat fish, shellfish, eggs and vegetables. Please leave out meat, poultry, bone broth, chicken powder, lard and minced meat toppings. Is the sauce made with meat?”</p><p class="small">Ask even with fish balls, noodle soup and stir-fried greens. If the broth is already mixed, order from a vegetarian kitchen. At the two reserved dinners, remind the server that only one diner needs this.</p>
+<hr>${tippingPage()}<hr>${pocketPage()}<hr><h2>At the table</h2><p>“I eat fish, shellfish, eggs and vegetables. Please leave out meat, poultry, bone broth, chicken powder, lard and minced meat toppings. Is the sauce made with meat?”</p><p class="small">Ask even with fish balls, noodle soup and stir-fried greens. If the broth is already mixed, order from a vegetarian kitchen. At the two reserved dinners, remind the server that only one diner needs this.</p>
 <h2 class="group">On the move</h2>
 <details class="note"><summary>Singapore · MRT & cars</summary><p>Use a separate accepted contactless card per rider and the same card or device to tap in and out. Foreign-card fees can apply. With a walker, plan a car to a staffed entrance and verify the final distance. S$20 ≈ US$15.</p>${links('simply garden access')}</details>
 <details class="note"><summary>Cambodia · drivers & cash</summary><p>One hour behind Singapore and Hong Kong. Confirm the fare, currency, entrance and return pickup. Choose a car instead of stepping into a tuk-tuk with a walker. KTI serves Phnom Penh and SAI serves Siem Reap. Keep clean small US bills and local change. 20,000 riel ≈ US$5.</p></details>
 <details class="note"><summary>Hong Kong · rail, ferry & tram</summary><p>Consider an Octopus per rider. Choose the Central ferry for the shortest link to the Peak plan. Trams follow the north side of the island. Check direction before boarding. HK$80 ≈ US$10.</p><div class="actions">${links('express ferry tram')}</div></details>
 <hr><h2>Offline & sharing</h2><p id="offline"></p><div id="account"></div><p class="small">The shared version sends only a stop ID and state to the trip database. Sign-in is handled separately. Browsing, reading and planning checks are personal. Skip and undo also sync. Last change received wins for the same stop.</p>
-<hr>${btn("go('list')",'Open planning checklist →')}<p class="small">Guide v1.3 · Dec 29, 2026. Check hours and disruptions on the day. Maps, live schedules, external reading, sign-in and progress exchange require internet.</p></div>`;$('#unit').value=['SGD','KHR','KHR','HKD'][days[selected].c];calc();showAccount()}
+<hr>${btn("go('list')",'Open planning checklist →')}<p class="small">Guide v1.4 · Dec 29, 2026. Check hours and disruptions on the day. Maps, live schedules, external reading, sign-in and progress exchange require internet.</p></div>`;$('#unit').value=['SGD','KHR','KHR','HKD'][days[selected].c];calc();showAccount()}
 let offline=location.protocol==='file:'?'Standalone copy. Save the HTML and open in a browser for offline text, artwork and currency conversion.':'Offline copy not verified. Keep this page open until caching completes.';
 function showAccount(){if($('#account')){$('#account').innerHTML=account;$('#offline').textContent=offline+(memoryOnly?' Storage is blocked. Progress may be lost.':'')}}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash)render()});
