@@ -37,6 +37,9 @@ body:has(dialog[open]){overflow:hidden}
 .phrase{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .phrase strong{font-size:.87rem;color:var(--a)}
 .phrase div{font-size:1.33rem;line-height:1.65;margin:2px 0}
-.phrase b{font-weight:560}
+.phrase .roman{display:block;font-size:.9rem;color:#566264;margin:2px 0}
+.phrase .cue{display:block;font-size:1.1rem;line-height:1.5;font-weight:400}
+.phrase .cue b{font-weight:800;color:var(--a)}
 .phrase small{display:block;margin-top:4px}
 .lex .term{display:inline-block;margin:0 13px 0 0;padding:9px 0;min-height:43px}
+svg.pitch{display:inline-block;vertical-align:baseline;width:.85em;height:.85em;margin:0 .08em;stroke-width:2;color:var(--a)}
