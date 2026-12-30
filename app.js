@@ -8,9 +8,9 @@ for(let line of itinerary.trim().split('\n')){
  stops[id]={day,id,t,s,n,p,m,r,links};days[day].items.push(stops[id])
 }
 const tasks=[
-['Start here',['Match the second K6106 ticket to the 9:10 pm change. Check the unused third ticket’s cancellation separately.','Collect the outbound flight list, onward HKG connection details and Jan 30 flight time.','Confirm both Phnom Penh stays, bathroom access, who meets the earlier arrival and the late Jan 23 pickup.']],
+['Start here',['Match the second K6106 ticket to the 9:10 pm change. Check the unused third ticket’s cancellation separately.','Collect the outbound flight list, onward HKG connection details and Jan 30 flight time.','The Jan 20 traveller is staying with a friend who will collect him. Check bathroom access and the meeting point. Arrange lodging and a late pickup for the two arriving Jan 23.']],
 ['Assistance & arrivals',['Verify each operating airline’s wheelchairs, walker return, boarding steps and connection handoffs including SQ156 and CX608. Confirm baggage transfer at HKG.','Confirm both Oasia rooms held after midnight, step-free shower and seating. Check garden wheelchair and shuttle arrangements.','Decide the ArtScience party size and buy timed tickets for Jan 19. Verify mobility equipment and breaks.']],
-['Cambodia',['Ask Sofitel for transfers, secure storage, facility access after checkout and return transport from Phare. Request Jan 21 dinner and Jan 23 lunch if desired.','Expect guide details Jan 19–20. Agree second pickup, cash timing and 5:30 pm return.','Await the private architecture reply for Jan 24. Confirm fee, meeting place, access and transport before relying on it.']],
+['Cambodia',['Ask Sofitel for transfers, secure storage, facility access after checkout and return transport from Phare. Request Jan 21 dinner and Jan 23 lunch if desired.','Expect guide details Jan 19–20. Agree second pickup, cash timing and 5:30 pm return.','Send the architecture guide your Phnom Penh pickup address and obtain final confirmation of Jan 24, 2–5 pm. The US$75 quote includes the architect and tuk-tuk.']],
 ['Hong Kong',['Send Essentials MINI inquiry if wanted. Confirm start, location, payment and food stop.','Check Man Wah email receipt. Save Tai Kwun pass, tickets and booking screenshots privately offline.','Decide M+ admission and check display locations for Jan 29.']],
 ['Before leaving',['Open the hosted guide on both phones. Check sharing and test offline reload. Save maps separately. Recheck flights, traffic, festival timetable and restaurant hours.']]];
 let memoryOnly=false;
@@ -35,10 +35,12 @@ function nav(){ $('#nav').innerHTML=['Journey','Today','Bookings','Essentials'].
 function go(v,d,focus){location.hash=v+(d?'-'+d:'')+(focus?'-'+focus:'');render()}
 function today(){go('day',localDay()||selected);if(days[selected].items.some(a=>progress[a.id]))jump()}
 function render(){
+ if(card.open)card.close();
  lastHash=location.hash;
  let [v,d,focus]=location.hash.slice(1).split('-');if(!v){v=localDay()?'day':'journey';d=localDay()}
  view=v;selected=Object.hasOwn(days,d)?+d:selected;let c=days[selected].c;document.documentElement.style.setProperty('--a',colors[v==='day'?c:0]);
  if(v==='day'){put('day',selected);dayPage()}else if(v==='book')book();else if(v==='tools')toolsPage();else if(v==='list')listPage();else journey();
+ if(v==="day"||v==="tools")addTerms();
  nav();scrollTo(0,0);if(v==='day'){let rail=$('.rail');rail.scrollLeft=$('.active').offsetLeft-rail.offsetLeft-rail.clientWidth/2+22;if(focus&&Object.hasOwn(stops,focus))reveal(focus)}
 }
 function journey(){
@@ -71,7 +73,7 @@ function extra(a){
 
 function dayPage(){
  let d=selected,x=days[d],c=x.c,place=({20:'Singapore → Siem Reap',23:'Siem Reap → Phnom Penh',26:'Phnom Penh → Hong Kong'})[d]||cities[c][0];
- app.innerHTML='<div class="rail" aria-label="January dates">'+Object.keys(days).map(n=>btn("go('day',"+n+")",'<b>'+date(n).toUpperCase()+'</b>'+n,+n===d?'active':'')).join('')+'</div>'+pic(c)+'<div class="pad"><div class="k">'+place+'</div><small>'+date(d,true)+', January '+d+' · Local time</small><h1>'+x.title+'</h1><p>'+x.intro+'</p><details class="note"><summary>'+([18,19,24,25].includes(d)?'With a walker · day options':[20,26].includes(d)?'Airport assistance':'Practical notes')+'</summary><p>'+x.note+'</p>'+(d===19?links('access'):'')+'</details><div class="flex band"><small id="next"></small>'+btn('jump()','Next stop ↓')+'</div></div>'+x.items.map(a=>'<article class="stop" id="s-'+a.id+'"><button class="check" onclick="mark(\''+a.id+'\',1)"><span></span></button><div class="meta"><span class="when">'+symbol(kinds[a.id]||"visit")+'<time>'+a.t+'</time></span>'+tag(a.s)+'</div><h2>'+a.n+'</h2><div class="body"><p>'+a.p+'</p>'+extra(a)+(!['B','W','U'].includes(a.s)?btn("mark('"+a.id+"',2)",'Skip'):'')+'</div></div></article>').join('')+'<div class="pad flex">'+(d>17?btn("go('day',"+(d-1)+")",'← Jan '+(d-1)):'')+btn("go('journey')",'All cities')+(d<30?btn("go('day',"+(d+1)+")",'Jan '+(d+1)+' →'):'')+'</div><div class="pad small">Only confirmed times are fixed. Other times include estimates. Optional stops never hold up your day. Tap a filled circle to undo.</div>';refresh()
+ app.innerHTML='<div class="rail" aria-label="January dates">'+Object.keys(days).map(n=>btn("go('day',"+n+")",'<b>'+date(n).toUpperCase()+'</b>'+n,+n===d?'active':'')).join('')+'</div>'+pic(c)+'<div class="pad"><div class="k">'+place+'</div><small>'+date(d,true)+', January '+d+' · Local time</small><h1>'+x.title+'</h1><p>'+x.intro+'</p><details class="note"><summary>'+([18,19,24,25].includes(d)?'With a walker · day options':[20,26].includes(d)?'Airport assistance':'Practical notes')+'</summary><p>'+x.note+'</p>'+(d===19?links('access'):'')+'</details><div class="flex band"><small id="next"></small>'+btn('jump()','Next stop ↓')+'</div></div>'+x.items.map(a=>'<article class="stop" id="s-'+a.id+'"><button class="check" onclick="mark(\''+a.id+'\',1)"><span></span></button><div class="meta"><span class="when">'+symbol(kinds[a.id]||"visit")+'<time>'+a.t+'</time></span>'+tag(a.s)+'</div><h2>'+a.n+'</h2><div class="body"><p>'+a.p+'</p>'+extra(a)+(!['B','W','U'].includes(a.s)?btn("mark('"+a.id+"',2)",'Skip'):'')+'</div></div></article>').join('')+'<div class="pad flex">'+(d>17?btn("go('day',"+(d-1)+")",'← Jan '+(d-1)):'')+btn("go('journey')",'All cities')+(d<30?btn("go('day',"+(d+1)+")",'Jan '+(d+1)+' →'):'')+'</div><div class="pad small">Tap dotted words for local tips. Only confirmed times are fixed. Other times include estimates. Optional stops never hold up your day. Tap a filled circle to undo.</div>';refresh()
 }
 function nextStop(){return days[selected].items.find(a=>a.s!=='O'&&!progress[a.id])}
 function reveal(id){let e=$('#s-'+id);if(e){e.scrollIntoView();e.classList.remove('jump');void e.offsetHeight;e.classList.add('jump')}}
@@ -88,15 +90,122 @@ function book(){
  app.innerHTML='<div class="pad"><div class="k">January 2027</div><h1>Bookings</h1><p>Local departure and arrival times. Keep passes in your private wallet.</p><h2 class="group">Where to stay</h2>'+cities.map(([name,,dates,h,m,p],i)=>'<div class="item"><div class="meta"><time>'+dates+' · '+name+'</time>'+tag(i===2?'U':'B')+'</div><strong>'+h+'</strong><small>'+p+'</small>'+map(m)+'</div>').join('')+[['Confirmed',['B']],['Still open',['W','U','P']]].map(([title,filter])=>'<h2 class="group">'+title+'</h2>'+Object.values(stops).filter(a=>filter.includes(a.s)&&(a.s!=='P'||['asm','museum','mini'].includes(a.id))&&!['oasia','suite','sofitel','checkout'].includes(a.id)).map(a=>btn("go('day',"+a.day+",'"+a.id+"')",'<div class="meta"><time>Jan '+a.day+' · '+a.t+'</time>'+tag(a.s)+'</div><strong>'+a.n+' →</strong><small>'+a.p+'</small>','item')).join('')).join('')+'</div>'
 }
 function listPage(){app.innerHTML='<div class="pad"><div class="k">Planning only · this device</div><h1>Before we go</h1><p>Checking a task here does not change a booking or send a message.</p>'+tasks.map(([title,items],i)=>'<h2 class="group">'+title+'</h2>'+items.map((a,j)=>'<label class="task"><input type="checkbox" '+(checks[i+'-'+j]?'checked':'')+' onchange="checks[\''+i+'-'+j+'\']=this.checked;put(\'tasks\',checks)">'+a+'</label>').join('')).join('')+'</div>'}
+// Pocket notes are bundled locally so definitions and pronunciation work offline.
+// Region, term, category, explanation, observation or use, optional reading link.
+const pocket=[
+[0,'kaya toast','Taste','Thin, crisp toast spread with butter and kaya, a soft jam made with coconut milk, eggs and sugar. Pandan leaves give some versions a grassy, vanilla-like fragrance.','Try dipping a corner in your soft-boiled eggs. If you love the spread, look for a small sealed jar of kaya at a coffee shop.'],
+[0,'kopi','Order','Singapore coffee. A plain order of kopi usually comes sweetened with condensed milk.','For black coffee with sugar, ask for kopi O. For black coffee without sugar, try kopi O kosong.','https://www.visitsingapore.com/things-to-do/dining/local-food-and-drinks/order-coffee-like-a-local/'],
+[0,'Jewel','Place','A public complex linked to Changi Airport, with gardens, shops and the Rain Vortex, a 40-metre indoor waterfall.','The waterfall’s published hours are 10 am–10 pm. It’s off when you land, and visiting before the Cambodia flights would mean extra walking and a trip away from Terminal 2.','https://www.jewelchangiairport.com/en/attractions/rain-vortex.html'],
+[0,'Supertrees','Design','Vertical gardens growing on tall, branching steel structures at Gardens by the Bay.','Look down the trunk as well as up at the canopy. The climbing plants make a living skin over the structure.'],
+[0,'Peranakan','Culture','A name for locally rooted communities with mixed cultural inheritances in Southeast Asia. In Singapore food writing, it often refers to Straits Chinese families and their cooking.','Look for dishes described as Nyonya. Beyond the table, look for tiny beads sewn into floral patterns on slippers or purses.'],
+[0,'hawker','Food','A vendor running a food stall. At a hawker centre, several independent stalls share a common seating area.','You can each order from a different cook and eat together. Look for a drinks stall for your coffee.','https://ich.unesco.org/en/RL/hawker-culture-in-singapore-community-dining-and-culinary-practices-in-a-multicultural-urban-context-01568'],
+[0,'shophouses','Architecture','Narrow buildings traditionally combining a shop at street level with living quarters above or behind.','Stand at a corner to see how far a building extends back from its narrow façade.'],
+[0,'five-foot ways','Architecture','Covered passages along shophouse fronts, often sheltered by the upper floor. The name refers to their traditional minimum width.','Watch how adjoining buildings make a continuous shaded path, even as the floor tiles change from shop to shop.'],
+[0,'Mazu','Belief','A sea goddess worshipped by many Chinese coastal communities.','At Thian Hock Keng, imagine offering thanks here after a long crossing, when Telok Ayer Street faced the sea.','https://thianhockkeng.com.sg/site/about/'],
+[0,'MRT','Transit','Mass Rapid Transit, Singapore’s urban rail network.','Follow the line colour and station code. For your museum trip, DT16 means Bayfront on the blue Downtown Line.'],
+[0,'dosa','Taste','A South Indian crêpe, often made from fermented rice and lentil batter.','Try a masala dosa for a spiced potato filling. Tear off the crisp edges and dip them in chutney.'],
+[0,'thali','Taste','A meal of several small dishes arranged on one plate or tray.','Ask for a vegetarian thali if you want to sample several flavours in one meal.'],
+[1,'fish amok','Taste','A Khmer dish of fish in an aromatic coconut curry. A classic version is steamed in a banana-leaf cup until softly set.','Look for the fragrance of lemongrass and lime leaf. Check the stock and toppings when ordering.'],
+[1,'Khmer','Culture','The word can refer to Cambodia’s majority ethnic group, their language or cultural traditions.','In the temple galleries, ask which parts of a story people in Cambodia today might recognise from dance or festivals.'],
+[1,'tuk-tuk','Getting around','A small open-sided hired vehicle. In Cambodia you may see a passenger carriage pulled by a motorbike or a compact three-wheeler.','Agree on the fare and currency before getting in. For a return ride, choose a specific gate or landmark.'],
+[1,'bas-relief','Art','A scene carved so the figures project only a short distance from the background.','Look across a wall at an angle. Even shallow cuts throw shadows that make jewellery, faces and the folds of clothing stand out.'],
+[1,'lintels','Architecture','Horizontal blocks spanning the tops of doorways.','At Banteay Srei, look just above an opening. Try following a carved vine from one end until it becomes an animal or figure.'],
+[1,'krama','Gift idea','A versatile Cambodian woven cloth, often checked. People use it as a scarf, head covering or sling for carrying things.','Feel the difference between cotton and silk. Ask who wove it and where. A cotton one folds small and makes a useful gift.','https://ich.unesco.org/en/RL/cultural-practices-and-expressions-linked-to-krama-a-traditional-woven-textile-in-cambodia-02115'],
+[1,'Phsar Thmei','Language','The Khmer name for Phnom Penh’s Central Market means “new market.”','Listen for phsar, meaning market, in other place names. Head toward the yellow dome to find the centre.'],
+[1,'New Khmer Architecture','Design','A movement that took shape after Cambodia gained independence in 1953. Architects combined modern construction with local ways of handling heat, rain and water.','Ask the architect to show you a detail that works like a traditional raised house, even in a large public building.','https://www.vannmolyvannproject.org/new-khmer-architecture/'],
+[2,'MTR','Transit','Mass Transit Railway, Hong Kong’s urban rail network.','Check the exit letter before you leave a station. Two exits can put you several blocks apart.'],
+[2,'Octopus','Transit','A reloadable payment card used on Hong Kong transport and in many shops.','Each rider needs their own. Keep it handy for the Star Ferry and the trams.'],
+[2,'cha chaan teng','Food','A Hong Kong café serving a mix of Cantonese and Western-influenced comfort foods, often with strong milk tea.','Look at the combinations on the breakfast menu. Macaroni soup may use meat broth even when the topping is egg.'],
+[2,'pineapple bun','Taste','A soft bun whose crackled golden top resembles pineapple skin. The classic bun usually contains no pineapple.','A thick slice of cold butter tucked into a warm bun is called bo lo yau. Check whether the bakery uses lard.'],
+[2,'dim sum','Taste','Small dishes served with tea, from steamed dumplings to delicate pastry.','Try ordering a couple of dishes at a time. LockCha’s vegetarian selection makes it easier to share without worrying about hidden pork.'],
+[2,'ding ding','Transit','The local nickname for Hong Kong Island’s double-decker trams comes from the sound of the bell.','Head upstairs for a close look at signs, balconies and the upper floors of shops. Listen for the bell as the tram pulls away.','https://www.discoverhongkong.com/eng/attractions/everything-to-know-about-the-city-beloved-ding-ding.html'],
+[2,'oolong','Gift idea','A family of partially oxidised teas. Some taste floral and light, while others have deep roasted notes.','If you love the tea at lunch, ask for its name and whether the leaves are sold loose. A small packet makes a lovely gift.'],
+[2,'woven ribbon','Gift idea','Sham Shui Po supplies people who make and repair clothing. A narrow piece of trim makes a portable reminder of the neighbourhood.','Look for embroidered edges, distinctive buttons or a short cut of ribbon for wrapping a gift. Ask how much you need to buy.']
+];
+const regions=['Singapore','Cambodia','Hong Kong'];
+const phrases=[
+[
+['Malay','ms','Use these in the morning at a Malay stall. The first vowel of selamat is a soft “uh.”',[
+ ['Good morning','Selamat pagi','suh-lah-maht pah-gee','Use a hard g, as in “go.”'],
+ ['Thank you','Terima kasih','tuh-ree-mah kah-seeh','Keep the final h very light.']
+],'https://omniglot.com/language/phrases/malay.php'],
+['Mandarin','zh-Hans','The marks over the vowels show the melody of the word. Try the short phrases together first.',[
+ ['Hello','你好','Nǐ hǎo · nee how','In this pair, raise your pitch on the first syllable, then dip on the second.'],
+ ['Thank you','谢谢','Xièxie · shyeh-shyeh','Let the first syllable fall and keep the second quick and light.'],
+ ['How much?','多少钱？','Duōshao qián · dwaw-shao chyen','Start high and level, then let the last syllable rise.']
+],'https://www.omniglot.com/language/phrases/mandarin.php'],
+['Tamil','ta','Try these with Tamil speakers in Little India.',[
+ ['Hello','வணக்கம்','Vaṇakkam · vuh-nuhk-kum','Hold the k for a beat before the last syllable.'],
+ ['Thank you','நன்றி','Naṉṟi · nun-dree','Keep the final ee short.']
+],'https://www.omniglot.com/language/phrases/tamil.php']
+],
+[
+['Khmer','km','For a first meeting, use the polite greeting. Try it with your guide in the hotel lobby.',[
+ ['Hello · polite','ជំរាបសួរ','Chum reap suor · joom ree-up soo-uh','Say ree-up in one quick glide.'],
+ ['Hi · informal','សួស្តី','Suosdei · soo-uh sday','For a more casual hello.'],
+ ['Thank you','អរគុណ','Aw-kun','Start with “aw” as in “saw.”'],
+ ['Excuse me / sorry','សុំទោស','Som toh','Useful when squeezing past someone in a market.'],
+ ['How much is this?','នេះថ្លៃប៉ុន្មាន?','Nih thlai pon-maan','Point to the item. The th is a t with a puff of air.'],
+ ['Goodbye · polite','ជំរាបលា','Chum reap lea · joom ree-up lee-uh','The first two sounds are the same as in the polite hello.']
+],'https://www.omniglot.com/language/phrases/khmer.php']
+],
+[
+['Cantonese','yue','Jyutping spells Cantonese sounds in Latin letters. The numbers indicate pitch. Don’t say them aloud. Try humming the first syllable of m4 goi1 with your lips closed.',[
+ ['Hello','你好','nei5 hou2 · nay hoh','Let both syllables rise, the second higher.'],
+ ['Good morning','早晨','zou2 san4 · joe sun','Rise on joe and let sun fall low.'],
+ ['Thanks for helping / excuse me','唔該','m4 goi1 · mm goy','A low hum, then a high steady goy. Use this when someone brings tea or gives directions.'],
+ ['Thank you for a gift','多謝','do1 ze6 · daw jeh','Start high and finish low. Use this when someone gives you a present or treats you to lunch.'],
+ ['How much?','幾多錢？','gei2 do1 cin2 · gay daw cheen','Rise on the first and last sounds. Try it at a fabric stall.']
+],'https://omniglot.com/language/phrases/cantonese.php']
+]];
+function pocketPage(){
+ const here=[0,1,1,2][days[selected].c];
+ return '<section id="pocket"><h2>Say hello</h2><p class="small">Pick a place and try saying the words together. English spellings are rough sound guides. The phrases work offline.</p><div class="region">'+regions.map((name,i)=>'<button aria-pressed="'+(i===here)+'" data-region="'+i+'">'+name+'</button>').join('')+'</div>'+regions.map((name,i)=>'<section class="local" '+(i===here?'':'hidden')+'>'+(i===0?'<p class="small">English works well in Singapore. If you know which language someone speaks, try a greeting in it.</p>':'')+phrases[i].map(([language,lang,tip,rows,url],j)=>'<details class="language" '+(!j?'open':'')+'><summary>'+language+'</summary><p class="small">'+tip+'</p>'+rows.map(([meaning,word,sound,hint])=>'<div class="phrase"><strong>'+meaning+'</strong><div lang="'+lang+'">'+word+'</div><b>'+sound+'</b><small>'+hint+'</small></div>').join('')+external(url,'More phrases')+'</details>').join('')+'<details class="lex"><summary>Things to look for · '+name+'</summary><p class="small">Tap a word for the story behind it. Look for the same dotted line in your day guide.</p>'+pocket.map((x,k)=>x[0]===i?termButton(k,x[1]):'').join(' ')+'</details></section>').join('')+'</section>'
+}
+function termButton(i,label){return '<button class="term" aria-haspopup="dialog" data-term="'+i+'">'+label+'</button>'}
+const names=new Map(pocket.map((x,i)=>[x[1].toLowerCase(),i]));
+const termPattern=new RegExp('(^|[^a-zA-Z])('+[...names.keys()].sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^a-zA-Z])','gi');
+function addTerms(){
+ // Work on text nodes only. Links, controls and markup are left intact.
+ const seen=new Set();
+ for(let p of all('#app .pad>p,#app .stop h2,#app .stop p,#app .stop .leg strong,#app .note p')){
+  for(let t of [...p.childNodes]){
+   if(t.nodeType!==3)continue;
+   let start=0,frag=document.createDocumentFragment();
+   for(let m of t.data.matchAll(termPattern)){
+    let i=names.get(m[2].toLowerCase()),scope=t.parentElement.closest('article,details')||p;
+    let key=(scope.id||p.textContent)+'/'+i;
+    if(seen.has(key))continue;
+    seen.add(key);
+    let at=m.index+m[1].length;
+    let b=document.createElement('button');b.type='button';b.className='term';b.dataset.term=i;b.setAttribute('aria-haspopup','dialog');b.textContent=m[2];
+    frag.append(t.data.slice(start,at),b);start=at+m[2].length;
+   }
+   if(start){frag.append(t.data.slice(start));t.replaceWith(frag)}
+  }
+ }
+}
+const card=document.createElement('dialog');
+card.className='wordCard';card.setAttribute('aria-labelledby','termTitle');document.body.append(card);
+card.addEventListener('click',e=>{if(e.target===card||e.target.closest('.dismiss'))card.close()});
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-region]');
+ if(r){all('[data-region]').forEach(b=>b.setAttribute('aria-pressed',b===r));all('.local').forEach((p,i)=>p.hidden=i!==+r.dataset.region);return}
+ const b=e.target.closest('[data-term]');if(!b)return;
+ const [area,name,type,desc,note,url]=pocket[b.dataset.term];
+ card.innerHTML='<div class="inside"><div class="flex"><span class="k">'+regions[area]+' · '+type+'</span><button class="dismiss" aria-label="Close definition" autofocus>×</button></div><h2 id="termTitle">'+name+'</h2><p>'+desc+'</p><p class="look">'+note+'</p>'+(url?external(url,'Explore further'):'')+'</div>';
+ card.showModal()
+});
+
 function calc(){let x=Number($('#money').value),u=$('#unit').value;$('#usd').textContent=x>=0?'≈ US$'+(x/{SGD:1.3,KHR:4080,HKD:7.84}[u]).toFixed(2):'Enter a positive amount'}
 function toolsPage(){app.innerHTML=`<div class="pad"><div class="k">Pocket reference</div><h1>Essentials</h1><h2>Quick conversion</h2><div class="tools"><input id="money" aria-label="Amount" inputmode="decimal" type="number" min="0" value="100" oninput="calc()"><select id="unit" aria-label="Currency" onchange="calc()"><option>SGD</option><option>KHR</option><option>HKD</option></select></div><output id="usd"></output><small>Approximate late-Dec 2026 planning rates, per US$1. S$1.30 · 4,080 riel · HK$7.84. Offline estimates, excluding fees.</small>
-<hr><h2>At the table</h2><p>“I eat fish, shellfish, eggs and vegetables. Please leave out meat, poultry, bone broth, chicken powder, lard and minced meat toppings. Is the sauce made with meat?”</p><p class="small">Ask even with fish balls, noodle soup and stir-fried greens. If the broth is already mixed, order from a vegetarian kitchen. At the two reserved dinners, remind the server that only one diner needs this.</p>
+<hr>${pocketPage()}<hr><h2>At the table</h2><p>“I eat fish, shellfish, eggs and vegetables. Please leave out meat, poultry, bone broth, chicken powder, lard and minced meat toppings. Is the sauce made with meat?”</p><p class="small">Ask even with fish balls, noodle soup and stir-fried greens. If the broth is already mixed, order from a vegetarian kitchen. At the two reserved dinners, remind the server that only one diner needs this.</p>
 <h2 class="group">On the move</h2>
 <details class="note"><summary>Singapore · MRT & cars</summary><p>Use a separate accepted contactless card per rider and the same card or device to tap in and out. Foreign-card fees can apply. With a walker, plan a car to a staffed entrance and verify the final distance. S$20 ≈ US$15.</p>${links('simply garden access')}</details>
 <details class="note"><summary>Cambodia · drivers & cash</summary><p>One hour behind Singapore and Hong Kong. Confirm the fare, currency, entrance and return pickup. Choose a car instead of stepping into a tuk-tuk with a walker. KTI serves Phnom Penh and SAI serves Siem Reap. Keep clean small US bills and local change. 20,000 riel ≈ US$5.</p></details>
 <details class="note"><summary>Hong Kong · rail, ferry & tram</summary><p>Consider an Octopus per rider. Choose the Central ferry for the shortest link to the Peak plan. Trams follow the north side of the island. Check direction before boarding. HK$80 ≈ US$10.</p><div class="actions">${links('express ferry tram')}</div></details>
 <hr><h2>Offline & sharing</h2><p id="offline"></p><div id="account"></div><p class="small">The shared version sends only a stop ID and state to the trip database. Sign-in is handled separately. Browsing, reading and planning checks are personal. Skip and undo also sync. Last change received wins for the same stop.</p>
-<hr>${btn("go('list')",'Open planning checklist →')}<p class="small">Guide v1.1 · Dec 29, 2026. Check hours and disruptions on the day. Maps, live schedules, external reading, sign-in and progress exchange require internet.</p></div>`;$('#unit').value=['SGD','KHR','KHR','HKD'][days[selected].c];calc();showAccount()}
+<hr>${btn("go('list')",'Open planning checklist →')}<p class="small">Guide v1.2 · Dec 29, 2026. Check hours and disruptions on the day. Maps, live schedules, external reading, sign-in and progress exchange require internet.</p></div>`;$('#unit').value=['SGD','KHR','KHR','HKD'][days[selected].c];calc();showAccount()}
 let offline=location.protocol==='file:'?'Standalone copy. Save the HTML and open in a browser for offline text, artwork and currency conversion.':'Offline copy not verified. Keep this page open until caching completes.';
 function showAccount(){if($('#account')){$('#account').innerHTML=account;$('#offline').textContent=offline+(memoryOnly?' Storage is blocked. Progress may be lost.':'')}}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash)render()});
@@ -104,5 +213,5 @@ let lastHash='';
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(localDay()&&/^#day-\d+$/.test(location.hash))history.replaceState(null,'','#day-'+localDay());
 render();if(view==='day'&&location.hash.split('-').length<3&&nextStop()&&days[selected].items.some(a=>progress[a.id]))requestAnimationFrame(jump);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='day'&&localDay()===selected&&!$('.reading[open]')&&days[selected].items.some(a=>progress[a.id]))jump()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='day'&&localDay()===selected&&!card.open&&!$('.reading[open]')&&days[selected].items.some(a=>progress[a.id]))jump()});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline='Offline copy installed. Text, illustrations, directions labels and converter are saved. Reopen once in airplane mode to check this browser.';showAccount()}).catch(()=>{offline='Offline cache unavailable. Use the standalone copy.';showAccount()})
