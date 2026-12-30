@@ -105,6 +105,7 @@ const pocket=[
 [0,'MRT','Transit','Mass Rapid Transit, Singapore’s urban rail network.','Follow the line colour and station code. For your museum trip, DT16 means Bayfront on the blue Downtown Line.'],
 [0,'dosa','Taste','A South Indian crêpe, often made from fermented rice and lentil batter.','Try a masala dosa for a spiced potato filling. Tear off the crisp edges and dip them in chutney.'],
 [0,'thali','Taste','A meal of several small dishes arranged on one plate or tray.','Ask for a vegetarian thali if you want to sample several flavours in one meal.'],
+[0,'beef rendang','Taste','Beef slowly braised in coconut milk and spices. At The Blue Ginger, the kitchen uses beef shin, ginger, lemongrass and lime leaves.','Order this for the meat eaters and ask for separate serving spoons for the seafood and rice.','https://theblueginger.com/tanjong-pagar/'],
 [1,'fish amok','Taste','A Khmer dish of fish in an aromatic coconut curry. A classic version is steamed in a banana-leaf cup until softly set.','Look for the fragrance of lemongrass and lime leaf. Check the stock and toppings when ordering.'],
 [1,'Khmer','Culture','The word can refer to Cambodia’s majority ethnic group, their language or cultural traditions.','In the temple galleries, ask which parts of a story people in Cambodia today might recognise from dance or festivals.'],
 [1,'tuk-tuk','Getting around','A small open-sided hired vehicle. In Cambodia you may see a passenger carriage pulled by a motorbike or a compact three-wheeler.','Agree on the fare and currency before getting in. For a return ride, choose a specific gate or landmark.'],
@@ -125,42 +126,51 @@ const pocket=[
 const regions=['Singapore','Cambodia','Hong Kong'];
 const phrases=[
 [
-['Malay','ms','Use these in the morning at a Malay stall. The first vowel of selamat is a soft “uh.”',[
- ['Good morning','Selamat pagi','suh-lah-maht pah-gee','Use a hard g, as in “go.”'],
- ['Thank you','Terima kasih','tuh-ree-mah kah-seeh','Keep the final h very light.']
+['Malay','ms','Keep the rhythm fairly even. The first vowel of selamat is a soft “uh.”',[
+ ['Good morning','Selamat pagi','suh-*lah*-maht *pah*-gee','Use a hard g, as in “go.”'],
+ ['Thank you','Terima kasih','tuh-*ree*-mah *kah*-seeh','Keep the final h very light.']
 ],'https://omniglot.com/language/phrases/malay.php'],
-['Mandarin','zh-Hans','The marks over the vowels show the melody of the word. Try the short phrases together first.',[
- ['Hello','你好','Nǐ hǎo · nee how','In this pair, raise your pitch on the first syllable, then dip on the second.'],
- ['Thank you','谢谢','Xièxie · shyeh-shyeh','Let the first syllable fall and keep the second quick and light.'],
- ['How much?','多少钱？','Duōshao qián · dwaw-shao chyen','Start high and level, then let the last syllable rise.']
+['Mandarin','zh-Hans','Follow the pitch with your voice. ↗ rises, ↘ falls, ↘↗ dips and ↔ stays level. Give the unmarked syllables a light touch.',[
+ ['Hello','你好','Nǐ hǎo · nee↗ how↘↗','In this pair, raise your pitch on the first syllable, then dip on the second.'],
+ ['Thank you','谢谢','Xièxie · shyeh↘-shyeh','Let the first syllable fall and keep the second quick and light.'],
+ ['How much?','多少钱？','Duōshao qián · dwaw↔-shao chyen↗','Start high and level, then let the last syllable rise.']
 ],'https://www.omniglot.com/language/phrases/mandarin.php'],
-['Tamil','ta','Try these with Tamil speakers in Little India.',[
- ['Hello','வணக்கம்','Vaṇakkam · vuh-nuhk-kum','Hold the k for a beat before the last syllable.'],
- ['Thank you','நன்றி','Naṉṟi · nun-dree','Keep the final ee short.']
+['Tamil','ta','Try these in Little India. Start with a soft beat and keep the other vowels clear.',[
+ ['Hello','வணக்கம்','Vaṇakkam · *vuh*-nuhk-kum','Hold the k for a beat before the last syllable.'],
+ ['Thank you','நன்றி','Naṉṟi · *nun*-dree','Keep the final ee short.']
 ],'https://www.omniglot.com/language/phrases/tamil.php']
 ],
 [
-['Khmer','km','For a first meeting, use the polite greeting. Try it with your guide in the hotel lobby.',[
- ['Hello · polite','ជំរាបសួរ','Chum reap suor · joom ree-up soo-uh','Say ree-up in one quick glide.'],
- ['Hi · informal','សួស្តី','Suosdei · soo-uh sday','For a more casual hello.'],
- ['Thank you','អរគុណ','Aw-kun','Start with “aw” as in “saw.”'],
- ['Excuse me / sorry','សុំទោស','Som toh','Useful when squeezing past someone in a market.'],
- ['How much is this?','នេះថ្លៃប៉ុន្មាន?','Nih thlai pon-maan','Point to the item. The th is a t with a puff of air.'],
- ['Goodbye · polite','ជំរាបលា','Chum reap lea · joom ree-up lee-uh','The first two sounds are the same as in the polite hello.']
+['Khmer','km','Let the last beat land clearly. Keep the two vowels in a bold pair together in one glide. Try the polite greeting with your guide.',[
+ ['Hello · polite','ជំរាបសួរ','Chum reap suor · joom ree-up *soo-uh*','Say ree-up in one quick glide.'],
+ ['Hi · informal','សួស្តី','Suosdei · soo-uh *sday*','For a more casual hello.'],
+ ['Thank you','អរគុណ','aw-*kun*','Start with “aw” as in “saw.”'],
+ ['Excuse me / sorry','សុំទោស','som *toh*','Useful when squeezing past someone in a market.'],
+ ['How much is this?','នេះថ្លៃប៉ុន្មាន?','nih thlai pon-*maan*','Point to the item. The th is a t with a puff of air.'],
+ ['Goodbye · polite','ជំរាបលា','Chum reap lea · joom ree-up *lee-uh*','The first two sounds are the same as in the polite hello.']
 ],'https://www.omniglot.com/language/phrases/khmer.php']
 ],
 [
-['Cantonese','yue','Jyutping spells Cantonese sounds in Latin letters. The numbers indicate pitch. Don’t say them aloud. Try humming the first syllable of m4 goi1 with your lips closed.',[
- ['Hello','你好','nei5 hou2 · nay hoh','Let both syllables rise, the second higher.'],
- ['Good morning','早晨','zou2 san4 · joe sun','Rise on joe and let sun fall low.'],
- ['Thanks for helping / excuse me','唔該','m4 goi1 · mm goy','A low hum, then a high steady goy. Use this when someone brings tea or gives directions.'],
- ['Thank you for a gift','多謝','do1 ze6 · daw jeh','Start high and finish low. Use this when someone gives you a present or treats you to lunch.'],
- ['How much?','幾多錢？','gei2 do1 cin2 · gay daw cheen','Rise on the first and last sounds. Try it at a fabric stall.']
+['Cantonese','yue','The numbers in Jyutping describe pitch. Say the sounds, leaving out the numbers. ↗ rises, ↘ falls and ↔ stays level. Keep both syllables clear.',[
+ ['Hello','你好','nei5 hou2 · nay↗ hoh↗','Let both syllables rise, the second higher.'],
+ ['Good morning','早晨','zou2 san4 · joe↗ sun↘','Rise on joe and let sun fall low.'],
+ ['Thanks for helping / excuse me','唔該','m4 goi1 · mm↘ goy↔','A low hum, then a high steady goy. Use this when someone brings tea or gives directions.'],
+ ['Thank you for a gift','多謝','do1 ze6 · daw↔ jeh↔','Start high and finish low. Use this when someone gives you a present or treats you to lunch.'],
+ ['How much?','幾多錢？','gei2 do1 cin2 · gay↗ daw↔ cheen↗','Rise on the first and last sounds. Try it at a fabric stall.']
 ],'https://omniglot.com/language/phrases/cantonese.php']
 ]];
+function pitch(text){
+ const shapes={'↗':['rising','M2 14L14 2M5 2H14V11'],'↘':['falling','M2 2L14 14M5 14H14V5'],'↔':['level','M1 8H15M5 4L1 8L5 12M11 4L15 8L11 12'],'↘↗':['dipping','M1 5L7 13L15 2M8 2H15V9']};
+ return text.replace(/↘↗|[↗↘↔]/g,m=>'<svg class="pitch" role="img" aria-label="'+shapes[m][0]+'" viewBox="0 0 16 16"><path d="'+shapes[m][1]+'"/></svg>');
+}
+function pronunciation(sound){
+ const [first,approx]=sound.split(' · ');
+ const cue=(approx||first).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+ return (approx?'<span class="roman">'+first+'</span>':'')+'<span class="cue">'+pitch(cue)+'</span>';
+}
 function pocketPage(){
  const here=[0,1,1,2][days[selected].c];
- return '<section id="pocket"><h2>Say hello</h2><p class="small">Pick a place and try saying the words together. English spellings are rough sound guides. The phrases work offline.</p><div class="region">'+regions.map((name,i)=>'<button aria-pressed="'+(i===here)+'" data-region="'+i+'">'+name+'</button>').join('')+'</div>'+regions.map((name,i)=>'<section class="local" '+(i===here?'':'hidden')+'>'+(i===0?'<p class="small">English works well in Singapore. If you know which language someone speaks, try a greeting in it.</p>':'')+phrases[i].map(([language,lang,tip,rows,url],j)=>'<details class="language" '+(!j?'open':'')+'><summary>'+language+'</summary><p class="small">'+tip+'</p>'+rows.map(([meaning,word,sound,hint])=>'<div class="phrase"><strong>'+meaning+'</strong><div lang="'+lang+'">'+word+'</div><b>'+sound+'</b><small>'+hint+'</small></div>').join('')+external(url,'More phrases')+'</details>').join('')+'<details class="lex"><summary>Things to look for · '+name+'</summary><p class="small">Tap a word for the story behind it. Look for the same dotted line in your day guide.</p>'+pocket.map((x,k)=>x[0]===i?termButton(k,x[1]):'').join(' ')+'</details></section>').join('')+'</section>'
+ return '<section id="pocket"><h2>Say hello</h2><p class="small">Bold marks a gentle beat. For Mandarin and Cantonese, follow the pitch arrows instead. English spellings are approximate.</p><div class="region">'+regions.map((name,i)=>'<button aria-pressed="'+(i===here)+'" data-region="'+i+'">'+name+'</button>').join('')+'</div>'+regions.map((name,i)=>'<section class="local" '+(i===here?'':'hidden')+'>'+(i===0?'<p class="small">English works well in Singapore. If you know which language someone speaks, try a greeting in it.</p>':'')+phrases[i].map(([language,lang,tip,rows,url],j)=>'<details class="language" '+(!j?'open':'')+'><summary>'+language+'</summary><p class="small">'+pitch(tip)+'</p>'+rows.map(([meaning,word,sound,hint])=>'<div class="phrase"><strong>'+meaning+'</strong><div lang="'+lang+'">'+word+'</div>'+pronunciation(sound)+'<small>'+hint+'</small></div>').join('')+external(url,'More phrases')+'</details>').join('')+'<details class="lex"><summary>Things to look for · '+name+'</summary><p class="small">Tap a word for the story behind it. Look for the same dotted line in your day guide.</p>'+pocket.map((x,k)=>x[0]===i?termButton(k,x[1]):'').join(' ')+'</details></section>').join('')+'</section>'
 }
 function termButton(i,label){return '<button class="term" aria-haspopup="dialog" data-term="'+i+'">'+label+'</button>'}
 const names=new Map(pocket.map((x,i)=>[x[1].toLowerCase(),i]));
@@ -205,7 +215,7 @@ function toolsPage(){app.innerHTML=`<div class="pad"><div class="k">Pocket refer
 <details class="note"><summary>Cambodia · drivers & cash</summary><p>One hour behind Singapore and Hong Kong. Confirm the fare, currency, entrance and return pickup. Choose a car instead of stepping into a tuk-tuk with a walker. KTI serves Phnom Penh and SAI serves Siem Reap. Keep clean small US bills and local change. 20,000 riel ≈ US$5.</p></details>
 <details class="note"><summary>Hong Kong · rail, ferry & tram</summary><p>Consider an Octopus per rider. Choose the Central ferry for the shortest link to the Peak plan. Trams follow the north side of the island. Check direction before boarding. HK$80 ≈ US$10.</p><div class="actions">${links('express ferry tram')}</div></details>
 <hr><h2>Offline & sharing</h2><p id="offline"></p><div id="account"></div><p class="small">The shared version sends only a stop ID and state to the trip database. Sign-in is handled separately. Browsing, reading and planning checks are personal. Skip and undo also sync. Last change received wins for the same stop.</p>
-<hr>${btn("go('list')",'Open planning checklist →')}<p class="small">Guide v1.2 · Dec 29, 2026. Check hours and disruptions on the day. Maps, live schedules, external reading, sign-in and progress exchange require internet.</p></div>`;$('#unit').value=['SGD','KHR','KHR','HKD'][days[selected].c];calc();showAccount()}
+<hr>${btn("go('list')",'Open planning checklist →')}<p class="small">Guide v1.3 · Dec 29, 2026. Check hours and disruptions on the day. Maps, live schedules, external reading, sign-in and progress exchange require internet.</p></div>`;$('#unit').value=['SGD','KHR','KHR','HKD'][days[selected].c];calc();showAccount()}
 let offline=location.protocol==='file:'?'Standalone copy. Save the HTML and open in a browser for offline text, artwork and currency conversion.':'Offline copy not verified. Keep this page open until caching completes.';
 function showAccount(){if($('#account')){$('#account').innerHTML=account;$('#offline').textContent=offline+(memoryOnly?' Storage is blocked. Progress may be lost.':'')}}
 addEventListener('hashchange',()=>{if(location.hash!==lastHash)render()});
